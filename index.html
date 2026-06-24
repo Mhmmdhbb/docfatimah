@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocToPDF — Spesial untuk Fatimah ❤️</title>
+  <meta name="description" content="Konversi file DOCX, PPTX, XLSX, TXT ke format PDF secara gratis langsung di browser Anda." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    /* ============================================
+       CSS Custom Properties & Theme System
+       ============================================ */
+    :root {
+      --primary: #1B2A4A;
+      --primary-light: #2d4a7a;
+      --primary-dark: #0f1a30;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --accent-soft: rgba(59, 130, 246, 0.08);
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.1);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.1);
+      --error: #EF4444;
+      --error-soft: rgba(239, 68, 68, 0.1);
+      --info: #6366F1;
+      --info-soft: rgba(99, 102, 241, 0.08);
+      --bg: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FFFFFF;
+      --bg-dropzone: #F1F5F9;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --text-tertiary: #94A3B8;
+      --border: #E2E8F0;
+      --border-hover: #CBD5E1;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+      --shadow-glow: 0 0 24px var(--accent-glow);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-theme="dark"] {
+      --primary: #93B4F5;
+      --primary-light: #bdd0f7;
+      --primary-dark: #6b94e8;
+      --bg: #0F172A;
+      --bg-card: #1E293B;
+      --bg-elevated: #273548;
+      --bg-dropzone: #1a2640;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      --border: #334155;
+      --border-hover: #475569;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* ============================================
+       Reset & Base Styles
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================
+       Background Pattern
+       ============================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 10%, var(--accent-glow), transparent),
+        radial-gradient(ellipse 500px 300px at 80% 80%, rgba(59, 130, 246, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity var(--transition);
+    }
+
+    /* ============================================
+       Header
+       ============================================ */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      background: rgba(255,255,255,0.85);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    [data-theme="dark"] .header {
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .header-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      font-size: 28px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(59,130,246,0.3));
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      transition: color var(--transition);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .history-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .history-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      background: var(--border);
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: background var(--transition);
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      background: var(--border-hover);
+    }
+
+    .theme-toggle:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .theme-toggle::before {
+      content: '☀️';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: transform var(--transition-bounce), background var(--transition);
+    }
+
+    [data-theme="dark"] .theme-toggle {
+      background: var(--accent);
+    }
+
+    [data-theme="dark"] .theme-toggle::before {
+      content: '🌙';
+      transform: translateX(24px);
+    }
+
+    /* ============================================
+       Main Content
+       ============================================ */
+    .main {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    /* ============================================
+       Hero Section
+       ============================================ */
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+      transition: color var(--transition);
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+    }
+
+    /* ============================================
+       Info Banner (Quality Indicator)
+       ============================================ */
+    .info-banner {
+      background: var(--info-soft);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      animation: slideUp 0.4s ease;
+    }
+
+    .info-banner-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .info-banner-close {
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+      transition: color var(--transition);
+      line-height: 1;
+    }
+
+    .info-banner-close:hover {
+      color: var(--text-primary);
+    }
+
+    /* ============================================
+       Upload Card / Dropzone
+       ============================================ */
+    .upload-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 48px 32px;
+      margin-bottom: 24px;
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--bg-dropzone);
+      overflow: hidden;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .dropzone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-glow);
+      transform: scale(1.01);
+    }
+
+    .dropzone-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+
+    /* Animated File Icon */
+    .file-icon-container {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .file-icon-doc {
+      font-size: 56px;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: floatDoc 3s ease-in-out infinite;
+    }
+
+    @keyframes floatDoc {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .dropzone-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      transition: color var(--transition);
+    }
+
+    .dropzone-hint {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      transition: color var(--transition);
+    }
+
+    .dropzone-hint strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dropzone-limit {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 8px;
+      opacity: 0.7;
+    }
+
+    .file-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* ============================================
+       File Queue
+       ============================================ */
+    .file-queue-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: background var(--transition), box-shadow var(--transition);
+      animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .queue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .queue-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .clear-all-btn {
+      background: none;
+      border: none;
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .clear-all-btn:hover {
+      background: var(--error-soft);
+    }
+
+    .clear-all-btn:focus-visible {
+      outline: 2px solid var(--error);
+      outline-offset: 2px;
+    }
+
+    /* File Item */
+    .file-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-dropzone);
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+      animation: fileSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes fileSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .file-item:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Progress bar background for converting state */
+    .file-item .progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), #818CF8);
+      border-radius: 2px;
+      width: 0;
+      transition: width 0.3s ease;
+    }
+
+    .file-type-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: all 0.5s ease;
+    }
+
+    .file-type-icon.docx { background: #DBEAFE; }
+    .file-type-icon.doc { background: #DBEAFE; }
+    .file-type-icon.xlsx { background: #D1FAE5; }
+    .file-type-icon.pptx { background: #FEE2E2; }
+    .file-type-icon.txt { background: #E2E8F0; }
+    .file-type-icon.pdf { background: #FEE2E2; }
+
+    [data-theme="dark"] .file-type-icon.docx { background: rgba(59,130,246,0.2); }
+    [data-theme="dark"] .file-type-icon.doc { background: rgba(59,130,246,0.2); }
+    [data-theme="dark"] .file-type-icon.xlsx { background: rgba(16,185,129,0.2); }
+    [data-theme="dark"] .file-type-icon.pptx { background: rgba(239,68,68,0.2); }
+    [data-theme="dark"] .file-type-icon.txt { background: rgba(148,163,184,0.2); }
+    [data-theme="dark"] .file-type-icon.pdf { background: rgba(239,68,68,0.2); }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color var(--transition);
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      transition: color var(--transition);
+    }
+
+    /* Status Badge */
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      transition: all var(--transition);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .status-badge.waiting {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-badge.converting {
+      background: var(--accent-soft);
+      color: var(--accent);
+      animation: pulseStatus 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseStatus {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .status-badge.done {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-badge.error {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    /* File action buttons */
+    .file-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .file-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all var(--transition);
+      background: transparent;
+    }
+
+    .file-action-btn.convert-one-btn {
+      color: var(--accent);
+    }
+    .file-action-btn.convert-one-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .file-action-btn.preview-btn {
+      color: var(--info);
+    }
+    .file-action-btn.preview-btn:hover {
+      background: var(--info-soft);
+    }
+
+    .file-action-btn.download-btn {
+      color: var(--success);
+    }
+    .file-action-btn.download-btn:hover {
+      background: var(--success-soft);
+    }
+
+    .file-action-btn.remove-btn {
+      color: var(--text-tertiary);
+    }
+    .file-action-btn.remove-btn:hover {
+      color: var(--error);
+      background: var(--error-soft);
+    }
+
+    .file-action-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .file-action-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .file-action-btn .mini-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top: 2px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    /* ============================================
+       Action Bar
+       ============================================ */
+    .action-bar {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 14px 32px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6366F1);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 6px 24px rgba(59,130,246,0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Shimmer effect on button */
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary:hover:not(:disabled)::after {
+      left: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--bg-dropzone);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10B981);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      box-shadow: 0 6px 24px rgba(16,185,129,0.4);
+      transform: translateY(-2px);
+    }
+
+    /* Spinner inside button */
+    .btn .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top: 2px solid #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .btn.loading .spinner {
+      display: block;
+    }
+
+    .btn.loading .btn-label {
+      opacity: 0.7;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============================================
+       Conversion Animation Overlay
+       ============================================ */
+    .conversion-anim {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .conversion-anim.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .anim-icons {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 56px;
+    }
+
+    .anim-doc-icon {
+      animation: docShrink 2s ease-in-out infinite;
+    }
+
+    @keyframes docShrink {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.8) rotate(-5deg); opacity: 0.7; }
+    }
+
+    .anim-arrow {
+      font-size: 32px;
+      color: var(--accent);
+      animation: arrowPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(8px); opacity: 1; }
+    }
+
+    .anim-pdf-icon {
+      animation: pdfGrow 2s ease-in-out infinite;
+    }
+
+    @keyframes pdfGrow {
+      0%, 100% { transform: scale(0.8); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .anim-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+      max-width: 400px;
+    }
+
+    .anim-subtext {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: -16px;
+    }
+
+    .anim-progress {
+      width: 240px;
+      height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .anim-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #818CF8, var(--accent));
+      background-size: 200% 100%;
+      border-radius: 3px;
+      width: 0;
+      transition: width 0.4s ease;
+      animation: shimmerProgress 2s linear infinite;
+    }
+
+    @keyframes shimmerProgress {
+      0% { background-position: 0% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* ============================================
+       Preview Modal
+       ============================================ */
+    .preview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .preview-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .preview-content {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalSlideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .preview-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-close {
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      font-size: 22px;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+    }
+
+    .preview-close:hover {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    .preview-body {
+      flex: 1;
+      overflow: hidden;
+      background: #525659;
+    }
+
+    .preview-body iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+      border: none;
+    }
+
+    .preview-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ============================================
+       History Modal
+       ============================================ */
+    .history-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .history-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .history-content {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalSlideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--text-tertiary);
+      padding: 32px 16px;
+      font-size: 14px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+    }
+
+    .history-item:hover {
+      background: var(--bg-dropzone);
+    }
+
+    .history-item-icon {
+      font-size: 20px;
+    }
+
+    .history-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .history-item-status {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .history-item-status.success { color: var(--success); }
+    .history-item-status.failed { color: var(--error); }
+
+    .history-clear-btn {
+      background: none;
+      border: none;
+      color: var(--error);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+
+    .history-clear-btn:hover {
+      background: var(--error-soft);
+    }
+
+    /* ============================================
+       Toast Notification
+       ============================================ */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      min-width: 260px;
+      font-family: inherit;
+    }
+
+    .toast.success {
+      background: linear-gradient(135deg, #059669, #10B981);
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #DC2626, #EF4444);
+    }
+
+    .toast.info {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+    }
+
+    .toast.exit {
+      animation: toastOut 0.3s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(40px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        opacity: 0;
+        transform: translateX(40px) scale(0.95);
+      }
+    }
+
+    /* ============================================
+       Footer
+       ============================================ */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      position: relative;
+      z-index: 1;
+      transition: color var(--transition);
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ============================================
+       Responsive
+       ============================================ */
+    @media (max-width: 640px) {
+      .main {
+        padding: 24px 16px 48px;
+      }
+
+      .hero h1 {
+        font-size: 26px;
+      }
+
+      .upload-card {
+        padding: 32px 20px;
+      }
+
+      .dropzone {
+        padding: 36px 16px;
+      }
+
+      .file-icon-doc {
+        font-size: 44px;
+      }
+
+      .file-item {
+        padding: 10px 12px;
+        flex-wrap: wrap;
+      }
+
+      .file-type-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+      }
+
+      .file-name {
+        font-size: 13px;
+      }
+
+      .status-badge {
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+
+      .file-actions {
+        gap: 2px;
+      }
+
+      .btn {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+
+      .toast {
+        min-width: auto;
+      }
+
+      .preview-content {
+        max-height: 95vh;
+      }
+
+      .preview-body iframe {
+        min-height: 350px;
+      }
+
+      .history-btn span.hist-label {
+        display: none;
+      }
+    }
+
+    /* ============================================
+       Accessibility
+       ============================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== Header ========== -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <a href="#" class="logo" aria-label="DocToPDF — Beranda">
+        <span class="logo-icon" aria-hidden="true">📄➡️📕</span>
+        <span class="logo-text">Doc<span>ToPDF</span> <span style="font-size: 13px; font-weight: 600; color: #ec4899; background: #fdf2f8; padding: 4px 10px; border-radius: 20px; margin-left: 8px; vertical-align: middle; border: 1px solid #fbcfe8;">untuk Fatimah ❤️</span></span>
+      </a>
+      <div class="header-actions">
+        <button class="history-btn" id="historyBtn" aria-label="Riwayat konversi" title="Riwayat konversi">
+          🕘 <span class="hist-label">Riwayat</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Ganti mode gelap/terang" title="Ganti mode gelap/terang">
+          <span class="sr-only">Ganti tema</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== Main ========== -->
+  <main class="main" role="main">
+    <!-- Hero -->
+    <section class="hero">
+      <h1>DocToPDF Spesial untuk Fatimah ❤️</h1>
+      <p>Konversi dokumen dengan cepat, aman, dan rahasia. Dibuat khusus untukmu.</p>
+    </section>
+
+    <!-- Info Banner -->
+    <div class="info-banner" id="infoBanner">
+      <span class="info-banner-icon">ℹ️</span>
+      <span>Konversi dilakukan sepenuhnya di browser Anda — file tidak diunggah ke server manapun. Hasil terbaik untuk dokumen teks sederhana. Dokumen dengan layout kompleks mungkin berbeda dari aslinya.</span>
+      <button class="info-banner-close" id="infoBannerClose" aria-label="Tutup info">✕</button>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="upload-card">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Area unggah file. Klik atau seret file ke sini.">
+        <div class="dropzone-icon">
+          <div class="file-icon-container">
+            <span class="file-icon-doc" aria-hidden="true">📄</span>
+          </div>
+        </div>
+        <p class="dropzone-text">Seret file ke sini, atau klik untuk memilih</p>
+        <p class="dropzone-hint">Mendukung: <strong>DOCX</strong>, <strong>PPTX</strong>, <strong>XLSX</strong>, <strong>TXT</strong></p>
+        <p class="dropzone-limit">Maksimal 10 MB per file</p>
+        <input type="file" class="file-input" id="fileInput" multiple
+               accept=".docx,.pptx,.xlsx,.txt"
+               aria-label="Pilih file untuk dikonversi" />
+      </div>
+    </div>
+
+    <!-- File Queue -->
+    <div class="file-queue-card hidden" id="fileQueueCard">
+      <div class="queue-header">
+        <span class="queue-title">
+          📋 Antrian File
+          <span class="queue-count" id="queueCount">0</span>
+        </span>
+        <button class="clear-all-btn" id="clearAllBtn" aria-label="Hapus semua file">
+          ✕ Hapus Semua
+        </button>
+      </div>
+      <ul class="file-list" id="fileList" aria-label="Daftar file yang diunggah"></ul>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar hidden" id="actionBar">
+      <button class="btn btn-primary" id="convertAllBtn" aria-label="Konversi semua file ke PDF">
+        <span class="spinner"></span>
+        <span class="btn-label">⚡ Konversi Semua ke PDF</span>
+      </button>
+      <button class="btn btn-success hidden" id="downloadAllBtn" aria-label="Unduh semua PDF sebagai ZIP">
+        <span class="btn-label">📦 Unduh Semua (ZIP)</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========== Footer ========== -->
+  <footer class="footer" role="contentinfo">
+    <p>Dibuat dengan penuh ❤️ khusus untuk Fatimah.</p>
+  </footer>
+
+  <!-- ========== Conversion Animation Overlay ========== -->
+  <div class="conversion-anim" id="conversionAnim" aria-hidden="true">
+    <div class="anim-icons">
+      <span class="anim-doc-icon">📄</span>
+      <span class="anim-arrow">➡️</span>
+      <span class="anim-pdf-icon">📕</span>
+    </div>
+    <p class="anim-text" id="animText">Mengkonversi...</p>
+    <p class="anim-subtext" id="animSubtext"></p>
+    <div class="anim-progress">
+      <div class="anim-progress-bar" id="animProgressBar"></div>
+    </div>
+  </div>
+
+  <!-- ========== Preview Modal ========== -->
+  <div class="preview-modal" id="previewModal" aria-hidden="true">
+    <div class="preview-content">
+      <div class="preview-header">
+        <span class="preview-title">📕 <span id="previewTitle">Preview PDF</span></span>
+        <button class="preview-close" id="previewClose" aria-label="Tutup preview">✕</button>
+      </div>
+      <div class="preview-body">
+        <iframe id="previewFrame" title="Preview PDF"></iframe>
+      </div>
+      <div class="preview-footer">
+        <button class="btn btn-secondary" id="previewCloseBtn">Tutup</button>
+        <button class="btn btn-success" id="previewDownloadBtn">⬇️ Unduh PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== History Modal ========== -->
+  <div class="history-modal" id="historyModal" aria-hidden="true">
+    <div class="history-content">
+      <div class="history-header">
+        <span class="history-title">🕘 Riwayat Konversi</span>
+        <button class="preview-close" id="historyClose" aria-label="Tutup riwayat">✕</button>
+      </div>
+      <div class="history-body" id="historyBody"></div>
+    </div>
+  </div>
+
+  <!-- ========== Toast Container ========== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- ========== JavaScript ========== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================
+         Constants
+         ============================ */
+      const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+      const ALLOWED_EXTS = ['docx', 'pptx', 'xlsx', 'txt'];
+      const HISTORY_KEY = 'doctopdf-history';
+      const BANNER_KEY = 'doctopdf-banner-dismissed';
+
+      /* ============================
+         State
+         ============================ */
+      const state = {
+        files: [],       // { id, file, name, size, ext, status, pdfBlob }
+        converting: false,
+        nextId: 1,
+        previewFileId: null,
+      };
+
+      /* ============================
+         DOM References
+         ============================ */
+      const $ = (sel) => document.querySelector(sel);
+      const themeToggle = $('#themeToggle');
+      const dropzone = $('#dropzone');
+      const fileInput = $('#fileInput');
+      const fileQueueCard = $('#fileQueueCard');
+      const fileList = $('#fileList');
+      const queueCount = $('#queueCount');
+      const clearAllBtn = $('#clearAllBtn');
+      const actionBar = $('#actionBar');
+      const convertAllBtn = $('#convertAllBtn');
+      const downloadAllBtn = $('#downloadAllBtn');
+      const conversionAnim = $('#conversionAnim');
+      const animText = $('#animText');
+      const animSubtext = $('#animSubtext');
+      const animProgressBar = $('#animProgressBar');
+      const toastContainer = $('#toastContainer');
+      const infoBanner = $('#infoBanner');
+      const infoBannerClose = $('#infoBannerClose');
+      const historyBtn = $('#historyBtn');
+      const historyModal = $('#historyModal');
+      const historyClose = $('#historyClose');
+      const historyBody = $('#historyBody');
+      const previewModal = $('#previewModal');
+      const previewClose = $('#previewClose');
+      const previewCloseBtn = $('#previewCloseBtn');
+      const previewDownloadBtn = $('#previewDownloadBtn');
+      const previewFrame = $('#previewFrame');
+      const previewTitle = $('#previewTitle');
+
+      /* ============================
+         Theme Toggle
+         ============================ */
+      function initTheme() {
+        const saved = localStorage.getItem('doctopdf-theme');
+        if (saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else if (saved === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('doctopdf-theme', next);
+      });
+
+      initTheme();
+
+      /* ============================
+         Info Banner
+         ============================ */
+      if (localStorage.getItem(BANNER_KEY) === '1') {
+        infoBanner.classList.add('hidden');
+      }
+
+      infoBannerClose.addEventListener('click', () => {
+        infoBanner.classList.add('hidden');
+        localStorage.setItem(BANNER_KEY, '1');
+      });
+
+      /* ============================
+         File Helpers
+         ============================ */
+      function getExt(name) {
+        return name.split('.').pop().toLowerCase();
+      }
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function getTypeIcon(ext) {
+        const map = {
+          docx: '📘', doc: '📘', xlsx: '📗', pptx: '📙', txt: '📝', pdf: '📕',
+        };
+        return map[ext] || '📄';
+      }
+
+      function getTypeLabel(ext) {
+        return ext.toUpperCase();
+      }
+
+      function getPdfName(name) {
+        return name.replace(/\.[^.]+$/, '') + '.pdf';
+      }
+
+      /* ============================
+         Toast Notifications
+         ============================ */
+      function showToast(message, type = 'success') {
+        const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${icons[type] || '✅'}</span> <span>${message}</span>`;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('exit');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      /* ============================
+         Conversion History
+         ============================ */
+      function getHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        } catch { return []; }
+      }
+
+      function addToHistory(name, ext, status, size) {
+        const history = getHistory();
+        history.unshift({
+          name,
+          ext,
+          status,
+          size,
+          date: new Date().toISOString(),
+        });
+        // Keep last 50 entries
+        if (history.length > 50) history.length = 50;
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      }
+
+      function renderHistory() {
+        const history = getHistory();
+        if (history.length === 0) {
+          historyBody.innerHTML = '<div class="history-empty"><p style="font-size:28px;margin-bottom:8px;">📭</p><p>Belum ada riwayat konversi.</p></div>';
+          return;
+        }
+
+        let html = '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="history-clear-btn" id="historyClearBtn">🗑️ Hapus Riwayat</button></div>';
+        history.forEach(item => {
+          const date = new Date(item.date);
+          const dateStr = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) +
+            ' ' + date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          html += `
+            <div class="history-item">
+              <span class="history-item-icon">${item.status === 'success' ? '📕' : '❌'}</span>
+              <div class="history-item-info">
+                <div class="history-item-name" title="${item.name}">${item.name}</div>
+                <div class="history-item-meta">${formatSize(item.size)} · ${dateStr}</div>
+              </div>
+              <span class="history-item-status ${item.status === 'success' ? 'success' : 'failed'}">${item.status === 'success' ? 'Berhasil' : 'Gagal'}</span>
+            </div>
+          `;
+        });
+        historyBody.innerHTML = html;
+
+        const clearBtn = document.getElementById('historyClearBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistory();
+          });
+        }
+      }
+
+      historyBtn.addEventListener('click', () => {
+        renderHistory();
+        historyModal.classList.add('active');
+        historyModal.setAttribute('aria-hidden', 'false');
+      });
+
+      historyClose.addEventListener('click', () => {
+        historyModal.classList.remove('active');
+        historyModal.setAttribute('aria-hidden', 'true');
+      });
+
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) {
+          historyModal.classList.remove('active');
+          historyModal.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      /* ============================
+         File Upload Handling
+         ============================ */
+      function handleFiles(fileListObj) {
+        let addedCount = 0;
+        for (const file of fileListObj) {
+          const ext = getExt(file.name);
+          if (!ALLOWED_EXTS.includes(ext)) {
+            showToast(`Format file tidak didukung: .${ext}`, 'error');
+            continue;
+          }
+
+          // Size check
+          if (file.size > MAX_FILE_SIZE) {
+            showToast(`File terlalu besar (maks 10 MB): ${file.name}`, 'error');
+            continue;
+          }
+
+          if (file.size === 0) {
+            showToast(`File kosong: ${file.name}`, 'error');
+            continue;
+          }
+
+          // Prevent duplicates
+          const dup = state.files.find(f => f.name === file.name && f.size === file.size);
+          if (dup) continue;
+
+          state.files.push({
+            id: state.nextId++,
+            file,
+            name: file.name,
+            size: file.size,
+            ext,
+            status: 'waiting', // waiting | converting | done | error
+            pdfBlob: null,
+          });
+          addedCount++;
+        }
+        if (addedCount > 0) {
+          showToast(`${addedCount} file ditambahkan ke antrian`, 'info');
+        }
+        renderQueue();
+      }
+
+      // Drag & drop
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('drag-over');
+      });
+
+      dropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      // Click to browse
+      dropzone.addEventListener('click', (e) => {
+        if (e.target !== fileInput) fileInput.click();
+      });
+
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener('change', () => {
+        handleFiles(fileInput.files);
+        fileInput.value = '';
+      });
+
+      /* ============================
+         Render Queue
+         ============================ */
+      function renderQueue() {
+        if (state.files.length === 0) {
+          fileQueueCard.classList.add('hidden');
+          actionBar.classList.add('hidden');
+          return;
+        }
+
+        fileQueueCard.classList.remove('hidden');
+        actionBar.classList.remove('hidden');
+        queueCount.textContent = state.files.length;
+
+        // Show/hide download all button
+        const doneFiles = state.files.filter(f => f.status === 'done');
+        if (doneFiles.length >= 2) {
+          downloadAllBtn.classList.remove('hidden');
+        } else {
+          downloadAllBtn.classList.add('hidden');
+        }
+
+        fileList.innerHTML = '';
+        state.files.forEach((f) => {
+          const li = document.createElement('li');
+          li.className = 'file-item';
+          li.setAttribute('data-status', f.status);
+
+          const statusMap = {
+            waiting: { label: 'Menunggu', cls: 'waiting' },
+            converting: { label: 'Mengkonversi…', cls: 'converting' },
+            done: { label: 'Selesai ✓', cls: 'done' },
+            error: { label: 'Gagal', cls: 'error' },
+          };
+
+          const st = statusMap[f.status];
+
+          // Build action buttons based on status
+          let actionBtns = '';
+
+          if (f.status === 'waiting' && !state.converting) {
+            actionBtns += `<button class="file-action-btn convert-one-btn" data-id="${f.id}" aria-label="Konversi ${f.name}" title="Konversi file ini">⚡</button>`;
+          }
+
+          if (f.status === 'converting') {
+            actionBtns += `<button class="file-action-btn" disabled><div class="mini-spinner"></div></button>`;
+          }
+
+          if (f.status === 'done') {
+            actionBtns += `<button class="file-action-btn preview-btn" data-id="${f.id}" aria-label="Preview PDF ${f.name}" title="Preview PDF">👁️</button>`;
+            actionBtns += `<button class="file-action-btn download-btn" data-id="${f.id}" aria-label="Unduh PDF ${f.name}" title="Unduh PDF">⬇️</button>`;
+          }
+
+          actionBtns += `<button class="file-action-btn remove-btn" data-id="${f.id}" aria-label="Hapus ${f.name}" title="Hapus"${state.converting && f.status === 'converting' ? ' disabled' : ''}>✕</button>`;
+
+          li.innerHTML = `
+            <div class="file-type-icon ${f.status === 'done' ? 'pdf' : f.ext}">${f.status === 'done' ? '📕' : getTypeIcon(f.ext)}</div>
+            <div class="file-info">
+              <div class="file-name" title="${f.name}">${f.name}</div>
+              <div class="file-meta">${formatSize(f.size)} · ${f.status === 'done' ? 'PDF' : getTypeLabel(f.ext)}</div>
+            </div>
+            <span class="status-badge ${st.cls}">${st.label}</span>
+            <div class="file-actions">${actionBtns}</div>
+            <div class="progress-bar"></div>
+          `;
+
+          fileList.appendChild(li);
+        });
+
+        // Attach event listeners
+        fileList.querySelectorAll('.download-btn').forEach((btn) => {
+          btn.addEventListener('click', () => downloadFile(parseInt(btn.dataset.id)));
+        });
+
+        fileList.querySelectorAll('.remove-btn').forEach((btn) => {
+          btn.addEventListener('click', () => removeFile(parseInt(btn.dataset.id)));
+        });
+
+        fileList.querySelectorAll('.convert-one-btn').forEach((btn) => {
+          btn.addEventListener('click', () => convertSingleFile(parseInt(btn.dataset.id)));
+        });
+
+        fileList.querySelectorAll('.preview-btn').forEach((btn) => {
+          btn.addEventListener('click', () => previewFile(parseInt(btn.dataset.id)));
+        });
+
+        // Update convert button state
+        const hasWaiting = state.files.some(f => f.status === 'waiting');
+        convertAllBtn.disabled = !hasWaiting || state.converting;
+      }
+
+      /* ============================
+         Remove / Clear Files
+         ============================ */
+      function removeFile(id) {
+        state.files = state.files.filter(f => f.id !== id);
+        renderQueue();
+      }
+
+      clearAllBtn.addEventListener('click', () => {
+        state.files = [];
+        renderQueue();
+      });
+
+      /* ============================
+         Download File
+         ============================ */
+      function downloadFile(id) {
+        const f = state.files.find(f => f.id === id);
+        if (!f || !f.pdfBlob) return;
+
+        const url = URL.createObjectURL(f.pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getPdfName(f.name);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      /* ============================
+         Download All as ZIP
+         ============================ */
+      downloadAllBtn.addEventListener('click', async () => {
+        const doneFiles = state.files.filter(f => f.status === 'done' && f.pdfBlob);
+        if (doneFiles.length === 0) return;
+
+        downloadAllBtn.disabled = true;
+        downloadAllBtn.innerHTML = '<span class="spinner" style="display:block;border-color:rgba(255,255,255,0.3);border-top-color:#fff;"></span> <span class="btn-label">Membuat ZIP...</span>';
+
+        try {
+          const zip = new JSZip();
+          doneFiles.forEach(f => {
+            zip.file(getPdfName(f.name), f.pdfBlob);
+          });
+
+          const content = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(content);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'DocToPDF_' + new Date().toISOString().slice(0, 10) + '.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast(`${doneFiles.length} file PDF diunduh sebagai ZIP`);
+        } catch (err) {
+          console.error('ZIP error:', err);
+          showToast('Gagal membuat file ZIP', 'error');
+        }
+
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.innerHTML = '<span class="btn-label">📦 Unduh Semua (ZIP)</span>';
+      });
+
+      /* ============================
+         Preview PDF
+         ============================ */
+      function previewFile(id) {
+        const f = state.files.find(f => f.id === id);
+        if (!f || !f.pdfBlob) return;
+
+        state.previewFileId = id;
+        const url = URL.createObjectURL(f.pdfBlob);
+        previewFrame.src = url;
+        previewTitle.textContent = getPdfName(f.name);
+        previewModal.classList.add('active');
+        previewModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closePreview() {
+        previewModal.classList.remove('active');
+        previewModal.setAttribute('aria-hidden', 'true');
+        const src = previewFrame.src;
+        previewFrame.src = '';
+        if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+        state.previewFileId = null;
+      }
+
+      previewClose.addEventListener('click', closePreview);
+      previewCloseBtn.addEventListener('click', closePreview);
+      previewModal.addEventListener('click', (e) => {
+        if (e.target === previewModal) closePreview();
+      });
+
+      previewDownloadBtn.addEventListener('click', () => {
+        if (state.previewFileId) downloadFile(state.previewFileId);
+      });
+
+      /* ============================
+         Conversion Logic
+         ============================ */
+
+      // DOCX → HTML → PDF (with image support)
+      async function convertDocx(file) {
+        const arrayBuffer = await file.arrayBuffer();
+
+        const options = {
+          arrayBuffer,
+          convertImage: mammoth.images.imgElement(function(image) {
+            return image.read("base64").then(function(imageBuffer) {
+              return {
+                src: "data:" + image.contentType + ";base64," + imageBuffer
+              };
+            });
+          })
+        };
+
+        const result = await mammoth.convertToHtml(options);
+        const html = result.value;
+
+        const container = document.createElement('div');
+        container.style.cssText = 'font-family: "Inter", Arial, sans-serif; font-size: 12pt; line-height: 1.7; color: #1a1a1a; padding: 20px; max-width: 680px;';
+        container.innerHTML = html;
+
+        // Style embedded elements
+        container.querySelectorAll('table').forEach(t => {
+          t.style.cssText = 'border-collapse: collapse; width: 100%; margin: 12px 0;';
+          t.querySelectorAll('td, th').forEach(cell => {
+            cell.style.cssText = 'border: 1px solid #ccc; padding: 6px 10px; text-align: left;';
+          });
+        });
+
+        container.querySelectorAll('img').forEach(img => {
+          img.style.cssText = 'max-width: 100%; height: auto; margin: 8px 0;';
+        });
+
+        container.querySelectorAll('h1, h2, h3, h4').forEach(h => {
+          h.style.cssText += 'color: #1B2A4A; margin-top: 16px; margin-bottom: 8px;';
+        });
+
+        const opt = {
+          margin: [12, 12, 12, 12],
+          filename: 'output.pdf',
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        };
+
+        const pdfBlob = await html2pdf().set(opt).from(container).outputPdf('blob');
+        return pdfBlob;
+      }
+
+      // TXT → PDF
+      async function convertTxt(file) {
+        const text = await file.text();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 20;
+        const lineHeight = 6;
+        const maxWidth = pageWidth - margin * 2;
+        let y = margin;
+
+        const lines = doc.splitTextToSize(text, maxWidth);
+        lines.forEach((line) => {
+          if (y + lineHeight > pageHeight - margin) {
+            doc.addPage();
+            y = margin;
+          }
+          doc.text(line, margin, y);
+          y += lineHeight;
+        });
+
+        return doc.output('blob');
+      }
+
+      // XLSX → HTML → PDF
+      async function convertXlsx(file) {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+
+        let htmlContent = '';
+        workbook.SheetNames.forEach((name, idx) => {
+          const sheet = workbook.Sheets[name];
+          const html = XLSX.utils.sheet_to_html(sheet, { editable: false });
+          if (idx > 0) htmlContent += '<div style="page-break-before: always;"></div>';
+          htmlContent += `<h3 style="font-family: Inter, Arial, sans-serif; color: #1B2A4A; margin: 16px 0 8px; font-size: 14pt;">${name}</h3>`;
+          htmlContent += html;
+        });
+
+        const container = document.createElement('div');
+        container.style.cssText = 'font-family: "Inter", Arial, sans-serif; font-size: 10pt; padding: 12px;';
+        container.innerHTML = htmlContent;
+
+        // Style tables
+        container.querySelectorAll('table').forEach(t => {
+          t.style.cssText = 'border-collapse: collapse; width: 100%; margin-bottom: 16px;';
+          t.querySelectorAll('td, th').forEach(cell => {
+            cell.style.cssText = 'border: 1px solid #d1d5db; padding: 5px 8px; text-align: left; font-size: 9pt;';
+          });
+          t.querySelectorAll('th').forEach(th => {
+            th.style.cssText += 'background: #f1f5f9; font-weight: 600;';
+          });
+        });
+
+        const opt = {
+          margin: [10, 8, 10, 8],
+          image: { type: 'jpeg', quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+        };
+
+        return await html2pdf().set(opt).from(container).outputPdf('blob');
+      }
+
+      // PPTX → extract text & render → PDF (using JSZip)
+      async function convertPptx(file) {
+        const arrayBuffer = await file.arrayBuffer();
+        const slides = await extractPptxText(arrayBuffer);
+
+        const container = document.createElement('div');
+        container.style.cssText = 'font-family: "Inter", Arial, sans-serif; font-size: 12pt; padding: 20px;';
+
+        if (slides.length === 0) {
+          container.innerHTML = '<p style="color: #64748B; text-align: center; padding: 40px;">Tidak ada konten teks yang dapat diekstrak dari file PPTX ini.</p>';
+        } else {
+          slides.forEach((slideText, i) => {
+            if (i > 0) container.innerHTML += '<div style="page-break-before: always;"></div>';
+            container.innerHTML += `
+              <div style="border: 2px solid #e2e8f0; border-radius: 12px; padding: 40px 32px; margin-bottom: 20px; min-height: 220px; background: linear-gradient(135deg, #fafbff, #f8fafc);">
+                <div style="font-size: 10pt; color: #94a3b8; margin-bottom: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Slide ${i + 1}</div>
+                <div style="white-space: pre-wrap; line-height: 1.8; font-size: 13pt;">${escapeHtml(slideText || '(Slide kosong)')}</div>
+              </div>
+            `;
+          });
+        }
+
+        const opt = {
+          margin: [12, 12, 12, 12],
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+        };
+
+        return await html2pdf().set(opt).from(container).outputPdf('blob');
+      }
+
+      // Extract text from PPTX using JSZip
+      async function extractPptxText(arrayBuffer) {
+        const slides = [];
+        try {
+          const zip = await JSZip.loadAsync(arrayBuffer);
+          
+          // Find all slide XML files
+          const slideFiles = [];
+          zip.forEach((path, entry) => {
+            const match = path.match(/ppt\/slides\/slide(\d+)\.xml$/i);
+            if (match) {
+              slideFiles.push({ path, num: parseInt(match[1]), entry });
+            }
+          });
+
+          // Sort by slide number
+          slideFiles.sort((a, b) => a.num - b.num);
+
+          for (const sf of slideFiles) {
+            try {
+              const xmlStr = await sf.entry.async('text');
+              const texts = [];
+              const regex = /<a:t>([^<]*)<\/a:t>/g;
+              let match;
+              while ((match = regex.exec(xmlStr)) !== null) {
+                if (match[1].trim()) texts.push(match[1]);
+              }
+              slides.push(texts.join('\n'));
+            } catch {
+              slides.push('');
+            }
+          }
+        } catch (err) {
+          console.error('PPTX parse error:', err);
+          throw new Error('Gagal membaca file PPTX. File mungkin rusak.');
+        }
+
+        return slides;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // Main conversion dispatcher
+      async function convertFile(fileObj) {
+        const { file, ext } = fileObj;
+
+        switch (ext) {
+          case 'docx':
+            return await convertDocx(file);
+          case 'txt':
+            return await convertTxt(file);
+          case 'xlsx':
+            return await convertXlsx(file);
+          case 'pptx':
+            return await convertPptx(file);
+          default:
+            throw new Error('Format tidak didukung');
+        }
+      }
+
+      /* ============================
+         Convert Single File
+         ============================ */
+      async function convertSingleFile(id) {
+        if (state.converting) return;
+
+        const fileObj = state.files.find(f => f.id === id);
+        if (!fileObj || fileObj.status !== 'waiting') return;
+
+        state.converting = true;
+        fileObj.status = 'converting';
+        renderQueue();
+
+        try {
+          const pdfBlob = await convertFile(fileObj);
+          fileObj.pdfBlob = pdfBlob;
+          fileObj.status = 'done';
+          addToHistory(fileObj.name, fileObj.ext, 'success', fileObj.size);
+          showToast(`Berhasil dikonversi: ${fileObj.name}`);
+        } catch (err) {
+          console.error('Conversion error:', err);
+          fileObj.status = 'error';
+          addToHistory(fileObj.name, fileObj.ext, 'failed', fileObj.size);
+          showToast(`Gagal mengkonversi: ${fileObj.name}`, 'error');
+        }
+
+        state.converting = false;
+        renderQueue();
+      }
+
+      /* ============================
+         Convert All Handler
+         ============================ */
+      convertAllBtn.addEventListener('click', async () => {
+        if (state.converting) return;
+
+        const toConvert = state.files.filter(f => f.status === 'waiting');
+        if (toConvert.length === 0) return;
+
+        state.converting = true;
+        convertAllBtn.classList.add('loading');
+        convertAllBtn.disabled = true;
+
+        // Show overlay animation
+        conversionAnim.classList.add('active');
+        conversionAnim.setAttribute('aria-hidden', 'false');
+
+        let completed = 0;
+        let successCount = 0;
+        const total = toConvert.length;
+
+        for (const fileObj of toConvert) {
+          fileObj.status = 'converting';
+          renderQueue();
+          animText.textContent = `Mengkonversi: ${fileObj.name}`;
+          animSubtext.textContent = `File ${completed + 1} dari ${total}`;
+          animProgressBar.style.width = `${((completed) / total) * 100}%`;
+
+          try {
+            const pdfBlob = await convertFile(fileObj);
+            fileObj.pdfBlob = pdfBlob;
+            fileObj.status = 'done';
+            addToHistory(fileObj.name, fileObj.ext, 'success', fileObj.size);
+            successCount++;
+          } catch (err) {
+            console.error('Conversion error:', err);
+            fileObj.status = 'error';
+            addToHistory(fileObj.name, fileObj.ext, 'failed', fileObj.size);
+            showToast(`Gagal: ${fileObj.name}`, 'error');
+          }
+
+          completed++;
+          animProgressBar.style.width = `${(completed / total) * 100}%`;
+          renderQueue();
+        }
+
+        // Final toast
+        if (successCount > 0) {
+          showToast(`${successCount} dari ${total} file berhasil dikonversi!`);
+        }
+
+        // Hide overlay
+        setTimeout(() => {
+          conversionAnim.classList.remove('active');
+          conversionAnim.setAttribute('aria-hidden', 'true');
+          animProgressBar.style.width = '0%';
+        }, 600);
+
+        state.converting = false;
+        convertAllBtn.classList.remove('loading');
+        renderQueue();
+      });
+
+      /* ============================
+         Keyboard Accessibility
+         ============================ */
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (previewModal.classList.contains('active')) closePreview();
+          if (historyModal.classList.contains('active')) {
+            historyModal.classList.remove('active');
+            historyModal.setAttribute('aria-hidden', 'true');
+          }
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
